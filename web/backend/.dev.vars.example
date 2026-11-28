@@ -1,0 +1,10 @@
+# Copie para .dev.vars (ignorado pelo Git). Preencha com seus proprios valores.
+# Os campos vazios nao autorizam requisicoes. Gere dois tokens distintos.
+PANEL_1_TOKEN=""
+PANEL_2_TOKEN=""
+
+# Usado apenas se executar Wrangler localmente (npm run dev).
+# Chave pública de verificação JWT Clerk (PEM, sem Secret Key sk_test_).
+CLERK_JWT_KEY=""
+# IDs completos encontrados em Clerk Dashboard > Users.
+CLERK_ALLOWED_USER_IDS=""

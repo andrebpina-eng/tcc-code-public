@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Análise histórica e comparação de módulos fotovoltaicos">
+  <title>TCC | Análise Histórica</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./analise-hist.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./exportacao.js"></script>
+  <script defer crossorigin="anonymous" data-clerk-publishable-key="SUA_CLERK_PUBLISHABLE_KEY"
+    src="https://seu-clerk.example.invalid/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+  <script defer src="./auth.js"></script>
+  <script defer src="./analise-hist.js"></script>
+</head>
+<body class="auth-pendente">
+  <p id="auth-erro" class="auth-alerta" role="alert" hidden></p>
+  <nav class="navegacao" aria-label="Páginas do TCC">
+    <a class="aba-nav" href="./medidas.html">Medidas</a>
+    <a class="aba-nav ativa" href="./analise-hist.html" aria-current="page">Análise Histórica</a>
+    <div id="usuario-clerk" class="usuario-clerk" hidden>
+      <button type="button" id="usuario-botao" class="usuario-botao" aria-expanded="false"
+        aria-haspopup="true" aria-label="Abrir opções do usuário" title="Usuário conectado">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M4.5 20c.4-4 3-6.3 7.5-6.3s7.1 2.3 7.5 6.3"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div id="usuario-menu" class="usuario-menu" hidden>
+        <span>Conectado como <strong id="usuario-nome"></strong></span>
+        <button type="button" id="usuario-sair">Sair</button>
+      </div>
+    </div>
+  </nav>
+  <header class="topo">
+    <div>
+      <p class="kicker">TCC • MONITORAMENTO DE ENERGIA SOLAR</p>
+      <h1>Análise Histórica</h1>
+      <p>Compare geração e temperatura dos módulos em um intervalo personalizado.</p>
+    </div>
+    <div class="status" id="estado-analise">Preparado para análise</div>
+  </header>
+
+  <form id="filtros" class="filtros-historicos">
+    <div class="cabecalho-secao">
+      <h2>Configurar análise</h2>
+      <span>Datas e horas de Fortaleza (UTC−3)</span>
+    </div>
+    <div class="campos-filtros">
+      <fieldset class="campo-modulos">
+        <legend>Módulos fotovoltaicos</legend>
+        <label><input type="radio" name="modulo" value="modulo-1"> Módulo 1</label>
+        <label><input type="radio" name="modulo" value="modulo-2"> Módulo 2</label>
+        <label><input type="radio" name="modulo" value="ambos" checked> Ambos</label>
+      </fieldset>
+      <fieldset class="campo-precisao">
+        <legend>Período</legend>
+        <label><input type="radio" name="precisao" value="dias" checked> Dias completos</label>
+        <label><input type="radio" name="precisao" value="horas"> Data e horário</label>
+      </fieldset>
+      <div class="campo-data">
+        <label for="data-inicial">Data inicial</label>
+        <input id="data-inicial" type="date" min="2026-01-01" max="2026-06-30" required>
+        <label class="campo-hora-exata" for="hora-inicial" hidden>Horário inicial
+          <input id="hora-inicial" type="time" step="60" value="00:00">
+        </label>
+      </div>
+      <div class="campo-data">
+        <label for="data-final">Data final</label>
+        <input id="data-final" type="date" min="2026-01-01" max="2026-06-30" required>
+        <label class="campo-hora-exata" for="hora-final" hidden>Horário final
+          <input id="hora-final" type="time" step="60" value="23:59">
+        </label>
+      </div>
+    </div>
+    <div class="acoes-analise">
+      <p id="periodo-atual" aria-live="polite">Escolha as datas para iniciar a análise</p>
+      <button type="submit" id="executar-analise">Analisar período</button>
+    </div>
+    <p class="mensagem-erro" id="erro-filtros" role="alert" hidden></p>
+  </form>
+
+  <section id="secao-resumo" class="secao-estatisticas" aria-labelledby="titulo-resumo" hidden>
+    <div class="cabecalho-secao">
+      <h2 id="titulo-resumo">Resumo estatístico</h2>
+      <p>Máxima, média ponderada no tempo e mínima de cada grandeza</p>
+    </div>
+    <div class="resumo-corpo">
+      <aside class="calendario-fixo" aria-label="Calendário do período analisado">
+        <div class="calendario-cabecalho">
+          <button type="button" id="cal-anterior" aria-label="Mês anterior">‹</button>
+          <strong id="cal-titulo">Mês analisado</strong>
+          <button type="button" id="cal-proximo" aria-label="Mês seguinte">›</button>
+        </div>
+        <div class="cal-semana" aria-hidden="true">
+          <span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span>
+        </div>
+        <div id="cal-dias" class="cal-dias" role="group" aria-label="Escolha o início e o fim do período"></div>
+        <p id="cal-orientacao" class="cal-orientacao">Clique em duas datas para selecionar outro período.</p>
+      </aside>
+      <fieldset class="filtro-geracao" aria-describedby="explicacao-geracao">
+        <legend>Considerar na análise</legend>
+        <label><input type="radio" name="modo-analise" id="modo-completo" value="completo" checked> Período completo</label>
+        <label><input type="radio" name="modo-analise" id="modo-geracao" value="geracao"> Apenas período de geração</label>
+        <p id="explicacao-geracao">Apenas período de geração desconsidera as leituras sem geração de energia, como durante a noite.</p>
+      </fieldset>
+      <div id="resumos" class="resumos" aria-live="polite"></div>
+      <div id="resumos-extra" class="resumos-extra"></div>
+    </div>
+  </section>
+
+  <section id="secao-evolucao" class="secao-graficos" aria-labelledby="titulo-evolucao" hidden>
+    <div class="cabecalho-secao">
+      <h2 id="titulo-evolucao">Evolução das medições</h2>
+      <p>Linhas: médias por intervalo. ▲ Máxima e ● Mínima: leituras originais.</p>
+    </div>
+    <div class="legenda-global" id="legenda-global" aria-label="Legenda dos módulos"></div>
+    <div class="analise-graficos">
+      <section class="analise-grafico"><h3>Potência <span>W</span></h3>
+        <div class="controle-zoom">
+          <label for="zoom-potencia">Zoom <output id="zoom-valor-potencia">1×</output></label>
+          <input id="zoom-potencia" type="range" min="0" max="8" step="1" value="0" aria-label="Zoom do gráfico de Potência">
+          <button type="button" id="zoom-reset-potencia" class="btn-reset">Restaurar</button>
+        </div>
+        <div class="grafico-janela" id="janela-potencia">Período completo</div>
+        <div class="grafico-canvas"><canvas id="chart-potencia" tabindex="0" aria-label="Evolução da potência"></canvas>
+          <div class="analise-tooltip" hidden></div>
+        </div>
+      </section>
+      <section class="analise-grafico"><h3>Tensão <span>V</span></h3>
+        <div class="controle-zoom">
+          <label for="zoom-tensao">Zoom <output id="zoom-valor-tensao">1×</output></label>
+          <input id="zoom-tensao" type="range" min="0" max="8" step="1" value="0" aria-label="Zoom do gráfico de Tensão">
+          <button type="button" id="zoom-reset-tensao" class="btn-reset">Restaurar</button>
+        </div>
+        <div class="grafico-janela" id="janela-tensao">Período completo</div>
+        <div class="grafico-canvas"><canvas id="chart-tensao" tabindex="0" aria-label="Evolução da tensão"></canvas>
+          <div class="analise-tooltip" hidden></div>
+        </div>
+      </section>
+      <section class="analise-grafico"><h3>Corrente <span>A</span></h3>
+        <div class="controle-zoom">
+          <label for="zoom-corrente">Zoom <output id="zoom-valor-corrente">1×</output></label>
+          <input id="zoom-corrente" type="range" min="0" max="8" step="1" value="0" aria-label="Zoom do gráfico de Corrente">
+          <button type="button" id="zoom-reset-corrente" class="btn-reset">Restaurar</button>
+        </div>
+        <div class="grafico-janela" id="janela-corrente">Período completo</div>
+        <div class="grafico-canvas"><canvas id="chart-corrente" tabindex="0" aria-label="Evolução da corrente"></canvas>
+          <div class="analise-tooltip" hidden></div>
+        </div>
+      </section>
+      <section class="analise-grafico"><h3>Temperatura <span>°C</span></h3>
+        <div class="controle-zoom">
+          <label for="zoom-temperatura">Zoom <output id="zoom-valor-temperatura">1×</output></label>
+          <input id="zoom-temperatura" type="range" min="0" max="8" step="1" value="0" aria-label="Zoom do gráfico de Temperatura">
+          <button type="button" id="zoom-reset-temperatura" class="btn-reset">Restaurar</button>
+        </div>
+        <div class="grafico-janela" id="janela-temperatura">Período completo</div>
+        <div class="grafico-canvas"><canvas id="chart-temperatura" tabindex="0" aria-label="Evolução da temperatura"></canvas>
+          <div class="analise-tooltip" hidden></div>
+        </div>
+      </section>
+    </div>
+    <p class="nota-analise" id="nota-analise">As estatísticas serão calculadas pelas leituras originais, não pelos pontos agregados dos gráficos.</p>
+  </section>
+
+  <section id="secao-exportacao" class="secao-exportacao" aria-labelledby="titulo-exportacao" hidden>
+    <div class="cabecalho-secao">
+      <h2 id="titulo-exportacao">Exportação de medições</h2>
+      <span>Período e módulos da análise realizada</span>
+    </div>
+    <p class="exportacao-descricao">Baixe as medições do período analisado para realizar cálculos, elaborar relatórios ou trabalhar no Excel.</p>
+    <div class="exportacao-campos">
+      <label for="export-resolucao">Resolução dos dados
+        <select id="export-resolucao">
+          <option value="5min" selected>Médias a cada 5 minutos (até 31 dias)</option>
+          <option value="1min">Médias a cada 1 minuto (até 7 dias)</option>
+          <option value="original">Medições originais (até 1 dia)</option>
+        </select>
+      </label>
+      <label for="export-formato">Formato do arquivo
+        <select id="export-formato">
+          <option value="xlsx" selected>Excel (.xlsx)</option>
+          <option value="csv">CSV (.csv)</option>
+          <option value="txt">Texto (.txt)</option>
+        </select>
+      </label>
+      <button id="export-baixar" type="button"><span aria-hidden="true">↓</span> Baixar medições</button>
+    </div>
+    <p class="exportacao-aviso">As médias são calculadas a partir das medições existentes em cada intervalo. Horários sem registros não recebem valores fictícios. Reduzir a resolução do arquivo não elimina as leituras necessárias no D1.</p>
+    <p id="export-estado" class="exportacao-estado" aria-live="polite">Pronto para exportar.</p>
+  </section>
+
+  <template id="estatistica-template">
+    <div class="estatistica">
+      <span class="estatistica-label"></span>
+      <strong class="estatistica-valor"></strong>
+    </div>
+  </template>
+</body>
+</html>

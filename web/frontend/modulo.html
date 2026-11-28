@@ -1,0 +1,118 @@
+<template id="modulo-template">
+  <article class="modulo">
+    <header class="modulo-cabecalho">
+      <div>
+        <p class="modulo-kicker">MÓDULO FOTOVOLTAICO • 150 W</p>
+        <h2 data-field="titulo">Módulo</h2>
+        <p class="descricao" data-id-prefix="descricao">Hoje • aguardando medições</p>
+      </div>
+      <div class="status-placa" data-id-prefix="online" aria-live="polite">
+        <span class="bolinha"></span>
+        <span>Verificando ESP32...</span>
+      </div>
+    </header>
+
+    <div class="modulo-detalhes">
+      <figure class="foto-modulo">
+        <img class="foto" alt="Foto do módulo fotovoltaico" loading="lazy">
+      </figure>
+
+      <div class="bloco-medicoes">
+        <div class="medicoes-titulo">
+          <div>
+            <h3>Leituras no horário</h3>
+            <p>Gráficos: médias de 5 min. Indicadores: leitura original do horário selecionado.</p>
+          </div>
+          <div class="seletores-horario">
+            <label class="campo-modo-hora" data-id-prefix="campo-modo-hora">
+              <span>Exibir</span>
+              <select data-id-prefix="modo-hora" aria-label="Modo de seleção da leitura">
+                <option value="recentes" selected>Medições mais recentes</option>
+                <option value="escolher">Escolher horário</option>
+              </select>
+            </label>
+            <label class="campo-hora" data-id-prefix="campo-hora" hidden>
+              <span>Horário</span>
+              <select data-id-prefix="hora" aria-label="Horário das medições"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="metricas">
+          <div class="metrica">
+            <span>Potência</span>
+            <strong data-id-prefix="potencia">0.00 W</strong>
+          </div>
+          <div class="metrica">
+            <span>Tensão</span>
+            <strong data-id-prefix="tensao">0.00 V</strong>
+          </div>
+          <div class="metrica">
+            <span>Corrente</span>
+            <strong data-id-prefix="corrente">0.00 A</strong>
+          </div>
+          <div class="metrica">
+            <span>Temperatura</span>
+            <strong data-id-prefix="temperatura">0.0 °C</strong>
+          </div>
+        </div>
+
+        <div class="faixa-energia">
+          <div>
+            <span>Energia acumulada</span>
+            <strong data-id-prefix="energia">0,00 Wh</strong>
+          </div>
+          <div>
+            <span data-id-prefix="rotulo-energia-dia">Energia no dia analisado</span>
+            <strong data-id-prefix="energia-dia">0,00 Wh</strong>
+          </div>
+        </div>
+
+        <p class="nota-dados" data-id-prefix="nota">Aguardando medições da ESP32.</p>
+        <p class="ultima-atualizacao" data-id-prefix="ultima-atualizacao" aria-live="polite">
+          Última atualização: nenhuma leitura recebida hoje
+        </p>
+      </div>
+    </div>
+
+    <div class="titulo-graficos">
+      <h3>Histórico das medições</h3>
+      <span>Linha pontilhada = horário selecionado</span>
+    </div>
+
+    <div class="graficos">
+      <section class="grafico-bloco">
+        <div class="grafico-titulo"><h4>Potência</h4><span>W</span></div>
+        <div class="grafico-interativo" data-campo="potencia">
+          <canvas class="grafico" data-id-prefix="graf-potencia" tabindex="0"
+                  aria-label="Gráfico interativo de potência"></canvas>
+          <span class="grafico-tooltip" hidden></span>
+        </div>
+      </section>
+      <section class="grafico-bloco">
+        <div class="grafico-titulo"><h4>Tensão</h4><span>V</span></div>
+        <div class="grafico-interativo" data-campo="tensao">
+          <canvas class="grafico" data-id-prefix="graf-tensao" tabindex="0"
+                  aria-label="Gráfico interativo de tensão"></canvas>
+          <span class="grafico-tooltip" hidden></span>
+        </div>
+      </section>
+      <section class="grafico-bloco">
+        <div class="grafico-titulo"><h4>Corrente</h4><span>A</span></div>
+        <div class="grafico-interativo" data-campo="corrente">
+          <canvas class="grafico" data-id-prefix="graf-corrente" tabindex="0"
+                  aria-label="Gráfico interativo de corrente"></canvas>
+          <span class="grafico-tooltip" hidden></span>
+        </div>
+      </section>
+      <section class="grafico-bloco">
+        <div class="grafico-titulo"><h4>Temperatura</h4><span>°C</span></div>
+        <div class="grafico-interativo" data-campo="temperatura">
+          <canvas class="grafico" data-id-prefix="graf-temperatura" tabindex="0"
+                  aria-label="Gráfico interativo de temperatura"></canvas>
+          <span class="grafico-tooltip" hidden></span>
+        </div>
+      </section>
+    </div>
+  </article>
+</template>

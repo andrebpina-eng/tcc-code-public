@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Monitoramento de dois módulos fotovoltaicos — TCC">
+  <title>TCC | Medidas</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js" defer></script>
+  <script defer crossorigin="anonymous" data-clerk-publishable-key="SUA_CLERK_PUBLISHABLE_KEY"
+    src="https://seu-clerk.example.invalid/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+  <script defer src="./auth.js"></script>
+  <script src="./lea-5min.js" defer></script>
+  <script src="./escala-graficos.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="auth-pendente">
+  <p id="auth-erro" class="auth-alerta" role="alert" hidden></p>
+  <nav class="navegacao" aria-label="Páginas do TCC">
+    <a class="aba-nav ativa" href="./medidas.html" aria-current="page">Medidas</a>
+    <a class="aba-nav" href="./analise-hist.html">Análise Histórica</a>
+    <div id="usuario-clerk" class="usuario-clerk" hidden>
+      <button type="button" id="usuario-botao" class="usuario-botao" aria-expanded="false"
+        aria-haspopup="true" aria-label="Abrir opções do usuário" title="Usuário conectado">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M4.5 20c.4-4 3-6.3 7.5-6.3s7.1 2.3 7.5 6.3"
+            stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div id="usuario-menu" class="usuario-menu" hidden>
+        <span>Conectado como <strong id="usuario-nome"></strong></span>
+        <button type="button" id="usuario-sair">Sair</button>
+      </div>
+    </div>
+  </nav>
+  <header class="topo">
+    <div>
+      <p class="kicker">TCC • MONITORAMENTO DE ENERGIA SOLAR</p>
+      <h1>Monitoramento fotovoltaico</h1>
+      <p>Dois módulos solares de 150 W · Análise de tensão, corrente, potência e temperatura</p>
+    </div>
+    <div id="api-status" class="status">Conectando à nuvem...</div>
+  </header>
+
+  <section class="controles" aria-label="Período de análise">
+    <div class="controle-principal">
+      <label for="dia-analisado">Dia analisado</label>
+      <select id="dia-analisado">
+        <option value="hoje" selected>Hoje</option>
+        <option value="escolher">Dados experimentais (LEA)</option>
+        <option value="simulados">Dados simulados</option>
+      </select>
+      <label class="campo-dia-simulado" id="campo-dia-simulado" for="dia-simulado" hidden>
+        <span class="campo-dia-informacoes">
+          <span class="campo-dia-titulo" id="titulo-data-selecionada">Data experimental (LEA)</span>
+          <small class="campo-dia-nota" id="nota-data-selecionada">Período disponível: 01/01/2026 - 30/06/2026</small>
+        </span>
+        <input id="dia-simulado" type="date" aria-label="Selecionar data experimental do LEA"
+          min="2026-01-01" max="2026-06-30" value="2026-01-01">
+      </label>
+    </div>
+  </section>
+
+  <main id="modulos" class="modulos"></main>
+</body>
+</html>

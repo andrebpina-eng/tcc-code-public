@@ -1,0 +1,78 @@
+# Credenciais e informações sensíveis
+.env
+.env.*
+!.env.example
+secrets.h
+credentials.h
+wifi_credentials.h
+secrets.json
+credentials.json
+*.pem
+*.key
+
+# Dependências Node.js
+node_modules/
+
+# Builds e arquivos temporários
+dist/
+build/
+*.log
+*.tmp
+
+# ESP32 / PlatformIO
+.pio/
+
+# Arquivos locais do editor
+.vscode/
+.idea/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Configurações locais
+config.local.json
+config.local.h
+
+# Historico de leituras gerado pelo servidor
+web/backend/dados.json
+
+# Cloudflare Workers/D1 — desenvolvimento local
+web/backend/.dev.vars
+web/backend/.dev.vars.*
+!web/backend/.dev.vars.example
+web/backend/.wrangler/
+
+# Arquivos SQL gerados localmente para dados fictícios (não versionados)
+web/backend/.seed/
+
+# Backups locais do D1 remoto, nunca versionar
+web/backend/.backup/
+
+# Dados experimentais, exportações e cópias de segurança
+*.xlsx
+*.xls
+*.xlsm
+*.ods
+*.csv
+*.tsv
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+.seed/
+.backup/
+backup*.sql
+dump*.sql
+lea-parte-*.sql
+leituras-demo.sql
+setembro-2026-parte-*.sql
+manifesto.json
+Dados Brutos*
+dados.json
+*.zip
+*.7z
+*.rar
+__pycache__/

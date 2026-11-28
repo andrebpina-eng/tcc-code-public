@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Acesso restrito ao monitoramento fotovoltaico">
+  <title>TCC | Login</title>
+  <link rel="stylesheet" href="./login.css">
+  <script defer src="./config.js"></script>
+  <script defer crossorigin="anonymous" data-clerk-publishable-key="SUA_CLERK_PUBLISHABLE_KEY"
+    src="https://seu-clerk.example.invalid/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+  <script defer src="./auth.js"></script>
+  <script defer src="./login.js"></script>
+</head>
+<body>
+  <main class="login-container">
+    <section class="login-cartao" aria-labelledby="login-titulo">
+      <div class="login-icone" aria-hidden="true">☀</div>
+      <p class="login-kicker">TCC • MONITORAMENTO FOTOVOLTAICO</p>
+      <h1 id="login-titulo">Acesso restrito</h1>
+      <p class="login-subtitulo">Entre para consultar as medições dos módulos solares.</p>
+      <form id="form-login">
+        <label for="login-usuario">Usuário</label>
+        <input id="login-usuario" name="username" type="text" autocomplete="username"
+          autocapitalize="none" spellcheck="false" required maxlength="128" placeholder="Usuário">
+        <label for="login-senha">Senha</label>
+        <input id="login-senha" name="password" type="password"
+          autocomplete="current-password" required placeholder="Senha">
+        <button id="login-entrar" type="submit">Entrar</button>
+        <p id="login-aviso" class="login-aviso" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

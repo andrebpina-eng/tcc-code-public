@@ -1,0 +1,27 @@
+{
+  "name": "tcc-solar-cloud-backend",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "wrangler d1 migrations apply DB --remote",
+    "test": "node --test tests/*.test.mjs",
+    "demo:generate": "node scripts/gerar-demo.mjs",
+    "demo:remote": "wrangler d1 execute DB --remote --file=.seed/leituras-demo.sql",
+    "demo:local": "wrangler d1 execute DB --local --file=.seed/leituras-demo.sql",
+    "demo:setembro:remote": "node scripts/importar-setembro.mjs --remote",
+    "demo:setembro:local": "node scripts/importar-setembro.mjs --local",
+    "demo:setembro:generate": "node scripts/gerar-setembro-2026.mjs",
+    "lea:import:local": "node scripts/importar-lea.mjs --local",
+    "lea:import:remote": "node scripts/importar-lea.mjs --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
